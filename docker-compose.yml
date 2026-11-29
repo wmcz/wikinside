@@ -15,7 +15,7 @@ services:
       retries: 12
 
   backend:
-    build: .
+    image: ghcr.io/wmcz/wikinside:latest
     env_file: .env
     depends_on:
       db:

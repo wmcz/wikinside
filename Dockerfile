@@ -1,6 +1,11 @@
-FROM gradle:jdk18
-COPY . /src
-WORKDIR /src
+FROM gradle:jdk18 AS build
+WORKDIR /app
+COPY . /app
+RUN gradle --no-daemon clean bootJar
 
-RUN gradle --no-daemon build
-CMD gradle --no-daemon bootRun
+
+FROM eclipse-temurin:18-jre
+WORKDIR /app
+COPY --from=build /app/build/libs/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
