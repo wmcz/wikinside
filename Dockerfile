@@ -1,7 +1,7 @@
-FROM gradle:jdk18 AS build
+FROM eclipse-temurin:18-jdk AS build
 WORKDIR /app
 COPY . /app
-RUN gradle --no-daemon clean bootJar
+RUN ./gradlew --no-daemon clean bootJar
 
 
 FROM eclipse-temurin:18-jre
