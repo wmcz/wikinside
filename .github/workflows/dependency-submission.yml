@@ -1,0 +1,41 @@
+name: Dependency submission
+
+# GitHub cannot read the backend dependency versions from build.gradle.
+# The Spring Boot BOM sets the versions, and only Gradle can resolve them.
+# This workflow resolves the dependencies with Gradle and sends the result
+# to the GitHub dependency graph. Dependabot then makes alerts for them.
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  # The dependency submission API needs write access.
+  contents: write
+
+jobs:
+  gradle:
+    name: Submit Gradle dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Gradle 7.5 (the wrapper version) does not run on newer JDKs.
+      # Use the same JDK as ci.yml.
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '18'
+
+      - name: Generate and submit dependency graph
+        uses: gradle/actions/dependency-submission@v4
+        with:
+          # Send only the runtime classpath. bootJar puts these dependencies
+          # into the production image. Test and build-plugin dependencies
+          # do not go to production, so they make no alerts.
+          dependency-graph-include-configurations: runtimeClasspath
